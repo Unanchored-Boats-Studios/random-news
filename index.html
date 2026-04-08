@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random News</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f4f4f4; }
+        header { background: #333; color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .news-card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        /* Upload Button */
+        #upload-btn { background: #ff4757; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        
+        /* Dashboard Modal */
+        #dashboard { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; }
+        .dash-content { background: white; padding: 30px; border-radius: 10px; width: 400px; text-align: center; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .post-btn { background: #2ed573; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; }
+        .close-btn { background: #ccc; border: none; padding: 5px 10px; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Random News</h1>
+    <button id="upload-btn" onclick="checkPassword()">Upload News</button>
+</header>
+
+<div class="container" id="news-feed">
+    <!-- News items will appear here -->
+    <div class="news-card"><h3>Welcome!</h3><p>Click "Upload News" to add your own stories.</p></div>
+</div>
+
+<!-- Dashboard Modal -->
+<div id="dashboard">
+    <div class="dash-content">
+        <h2>Admin Dashboard</h2>
+        <textarea id="news-input" placeholder="Type your news here..."></textarea>
+        <br>
+        <button class="post-btn" onclick="postNews()">Post News</button>
+        <br>
+        <button class="close-btn" onclick="closeDash()">Close</button>
+    </div>
+</div>
+
+<script>
+    const pass = "PolyBridge3!123";
+    const newsFeed = document.getElementById('news-feed');
+    const dashboard = document.getElementById('dashboard');
+
+    // Load existing news from LocalStorage on startup
+    window.onload = () => {
+        const savedNews = JSON.parse(localStorage.getItem('randomNews')) || [];
+        savedNews.forEach(item => renderNews(item));
+    };
+
+    function checkPassword() {
+        let entry = prompt("Enter Admin Password:");
+        if (entry === pass) {
+            dashboard.style.display = 'flex';
+        } else {
+            alert("Wrong password!");
+        }
+    }
+
+    function postNews() {
+        const text = document.getElementById('news-input').value;
+        if (text.trim() === "") return alert("Please enter some text.");
+
+        renderNews(text);
+        saveToLocal(text);
+        
+        document.getElementById('news-input').value = ""; // Clear input
+        closeDash();
+    }
+
+    function renderNews(text) {
+        const card = document.createElement('div');
+        card.className = 'news-card';
+        card.innerHTML = `<p>${text}</p><small>${new Date().toLocaleDateString()}</small>`;
+        newsFeed.prepend(card);
+    }
+
+    function saveToLocal(text) {
+        const savedNews = JSON.parse(localStorage.getItem('randomNews')) || [];
+        savedNews.push(text);
+        localStorage.setItem('randomNews', JSON.stringify(savedNews));
+    }
+
+    function closeDash() {
+        dashboard.style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
