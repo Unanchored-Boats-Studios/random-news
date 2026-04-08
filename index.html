@@ -5,92 +5,132 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Random News</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f4f4f4; }
-        header { background: #333; color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f4f4f4; color: #333; }
+        header { background: #1a1a1a; color: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
         .container { max-width: 800px; margin: 20px auto; padding: 20px; }
-        .news-card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         
-        /* Upload Button */
-        #upload-btn { background: #ff4757; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        .news-card { 
+            background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: relative; 
+        }
+        .news-card p { line-height: 1.6; margin-bottom: 10px; }
+        .news-card small { color: #888; font-style: italic; }
+
+        /* Buttons */
+        #upload-btn { background: #e74c3c; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-weight: bold; transition: 0.3s; }
+        #upload-btn:hover { background: #c0392b; }
         
+        .delete-btn { 
+            position: absolute; top: 15px; right: 15px; background: #eee; color: #888; 
+            border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; font-size: 12px;
+        }
+        .delete-btn:hover { background: #ff4757; color: white; }
+
         /* Dashboard Modal */
-        #dashboard { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; }
-        .dash-content { background: white; padding: 30px; border-radius: 10px; width: 400px; text-align: center; }
-        textarea { width: 100%; height: 100px; margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
-        .post-btn { background: #2ed573; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; }
-        .close-btn { background: #ccc; border: none; padding: 5px 10px; margin-top: 10px; cursor: pointer; }
+        #dashboard { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100; }
+        .dash-content { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 450px; text-align: center; }
+        textarea { width: 100%; height: 120px; margin: 15px 0; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+        .post-btn { background: #27ae60; color: white; border: none; padding: 12px 25px; cursor: pointer; border-radius: 5px; width: 100%; font-weight: bold; }
+        .close-btn { background: transparent; border: none; color: #777; margin-top: 15px; cursor: pointer; text-decoration: underline; }
     </style>
 </head>
 <body>
 
 <header>
     <h1>Random News</h1>
-    <button id="upload-btn" onclick="checkPassword()">Upload News</button>
+    <button id="upload-btn" onclick="openDash()">Upload News</button>
 </header>
 
 <div class="container" id="news-feed">
     <!-- News items will appear here -->
-    <div class="news-card"><h3>Welcome!</h3><p>Click "Upload News" to add your own stories.</p></div>
 </div>
 
 <!-- Dashboard Modal -->
 <div id="dashboard">
     <div class="dash-content">
-        <h2>Admin Dashboard</h2>
-        <textarea id="news-input" placeholder="Type your news here..."></textarea>
-        <br>
-        <button class="post-btn" onclick="postNews()">Post News</button>
-        <br>
-        <button class="close-btn" onclick="closeDash()">Close</button>
+        <h2>Post New Story</h2>
+        <textarea id="news-input" placeholder="What's the latest news?"></textarea>
+        <button class="post-btn" onclick="postNews()">Publish News</button>
+        <button class="close-btn" onclick="closeDash()">Cancel</button>
     </div>
 </div>
 
 <script>
-    const pass = "PolyBridge3!123";
+    const SECRET_PASS = "PolyBridge3!123";
     const newsFeed = document.getElementById('news-feed');
     const dashboard = document.getElementById('dashboard');
 
-    // Load existing news from LocalStorage on startup
+    // Load news from LocalStorage
     window.onload = () => {
-        const savedNews = JSON.parse(localStorage.getItem('randomNews')) || [];
-        savedNews.forEach(item => renderNews(item));
+        loadNews();
     };
 
-    function checkPassword() {
-        let entry = prompt("Enter Admin Password:");
-        if (entry === pass) {
+    function openDash() {
+        let entry = prompt("Enter Admin Password to access Dashboard:");
+        if (entry === SECRET_PASS) {
             dashboard.style.display = 'flex';
-        } else {
-            alert("Wrong password!");
+        } else if (entry !== null) {
+            alert("Access Denied: Incorrect Password.");
         }
-    }
-
-    function postNews() {
-        const text = document.getElementById('news-input').value;
-        if (text.trim() === "") return alert("Please enter some text.");
-
-        renderNews(text);
-        saveToLocal(text);
-        
-        document.getElementById('news-input').value = ""; // Clear input
-        closeDash();
-    }
-
-    function renderNews(text) {
-        const card = document.createElement('div');
-        card.className = 'news-card';
-        card.innerHTML = `<p>${text}</p><small>${new Date().toLocaleDateString()}</small>`;
-        newsFeed.prepend(card);
-    }
-
-    function saveToLocal(text) {
-        const savedNews = JSON.parse(localStorage.getItem('randomNews')) || [];
-        savedNews.push(text);
-        localStorage.setItem('randomNews', JSON.stringify(savedNews));
     }
 
     function closeDash() {
         dashboard.style.display = 'none';
+        document.getElementById('news-input').value = "";
+    }
+
+    function postNews() {
+        const text = document.getElementById('news-input').value.trim();
+        if (!text) return alert("Please type something first!");
+
+        const newsObj = {
+            id: Date.now(),
+            content: text,
+            date: new Date().toLocaleString()
+        };
+
+        saveNews(newsObj);
+        renderNews(newsObj);
+        closeDash();
+    }
+
+    function saveNews(obj) {
+        const stories = JSON.parse(localStorage.getItem('randomNews')) || [];
+        stories.push(obj);
+        localStorage.setItem('randomNews', JSON.stringify(stories));
+    }
+
+    function loadNews() {
+        newsFeed.innerHTML = "";
+        const stories = JSON.parse(localStorage.getItem('randomNews')) || [];
+        // Sort by newest first
+        stories.reverse().forEach(story => renderNews(story));
+    }
+
+    function renderNews(story) {
+        const card = document.createElement('div');
+        card.className = 'news-card';
+        card.setAttribute('data-id', story.id);
+        card.innerHTML = `
+            <button class="delete-btn" onclick="deleteStory(${story.id})">Delete</button>
+            <p>${story.content}</p>
+            <small>Posted on: ${story.date}</small>
+        `;
+        newsFeed.prepend(card);
+    }
+
+    function deleteStory(id) {
+        let entry = prompt("Enter Admin Password to DELETE this post:");
+        if (entry === SECRET_PASS) {
+            let stories = JSON.parse(localStorage.getItem('randomNews')) || [];
+            // Remove the item from the array
+            stories = stories.filter(s => s.id !== id);
+            localStorage.setItem('randomNews', JSON.stringify(stories));
+            // Refresh the feed
+            loadNews();
+        } else if (entry !== null) {
+            alert("Wrong password. You cannot delete this.");
+        }
     }
 </script>
 
